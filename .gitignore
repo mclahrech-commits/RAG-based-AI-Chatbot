@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+venv/
+.env
+
+# Vector Database
+db/
+
+# Dataset files
+raw.jsonl
+clean.jsonl
+chunks.jsonl
+
+# System
+.DS_Store
