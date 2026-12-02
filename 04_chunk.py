@@ -14,11 +14,10 @@ for article in df.itertuples():
     pieces = splitter.split_text(article.text)
     for i, piece in enumerate(pieces):
         piece = piece.strip()
-        if len(piece) < 80:          # نتجاهل القطع التافهة
+        if len(piece) < 80:         
             continue
         rows.append({
             "id": f"{article.title}__{i}",
-            # نضيف العنوان لأول النص: يحسّن البحث كثيراً
             "text": f"{article.title}: {piece}",
             "title": article.title,
             "url": article.url,
