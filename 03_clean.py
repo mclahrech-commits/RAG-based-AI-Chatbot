@@ -4,7 +4,6 @@ import pandas as pd
 df = pd.read_json("raw.jsonl", lines=True)
 print("Before:", len(df))
 
-# ============ 1) إعدادات الفلترة ============
 
 MED_WORDS = [
     "disease", "symptom", "treatment", "vitamin", "syndrome", "medicine",
@@ -13,7 +12,6 @@ MED_WORDS = [
     "disorder", "condition", "surgery", "hospital", "blood", "body",
 ]
 
-# حذف إجباري: خارج الموضوع، يتغلب على كل شيء
 BAD_TITLES = {
     "Application", "Lime", "Statistics", "Classical element", "Nobel Prize",
     "Arthur Conan Doyle", "Technology", "Profession", "Occupation",
@@ -31,7 +29,6 @@ BAD_TITLES = {
     "Myxobolus cerebralis", "Medicine man", "Biotechnology",
 }
 
-# إبقاء إجباري: مقالات طبية يظلمها الفلتر الآلي
 KEEP_TITLES = {
     "Insomnia", "Pertussis", "Anthrax", "Sildenafil", "Cryptorchidism",
     "Neurosurgery", "Encephalopathy", "Cytokine", "Prion", "Gingivitis",
@@ -48,7 +45,6 @@ DISAMBIG = ["may mean", "can mean", "may refer to", "can refer to",
 STOP_SECTIONS = {"references", "other websites", "related pages",
                  "external links", "see also", "notes", "further reading"}
 
-# ============ 2) دوال مساعدة ============
 
 def med_stats(text):
     t = text.lower()
@@ -82,7 +78,6 @@ def clean_text(text):
     t = re.sub(r"\n{3,}", "\n\n", t)                # أسطر فارغة
     return t.strip()
 
-# ============ 3) التطبيق ============
 
 df["text"] = df["text"].apply(clean_text)
 stats = df["text"].apply(med_stats)
@@ -97,10 +92,8 @@ auto_reject = (
     | (df["distinct"] < 3)
 )
 
-# الترتيب: الآلي ← الإبقاء الإجباري يلغيه ← الحذف الإجباري يتغلب على الكل
 reject = (auto_reject & ~df["title"].isin(KEEP_TITLES)) | df["title"].isin(BAD_TITLES)
 
-# القوائم اليدوية لا تنقذ صفحات التوضيح الحقيقية
 reject = reject | df["title"].apply(bad_title) | df["text"].apply(is_disambig)
 
 removed = df[reject]
@@ -109,7 +102,6 @@ df = df.drop_duplicates(subset="title").reset_index(drop=True)
 
 df.to_json("clean.jsonl", orient="records", lines=True, force_ascii=False)
 
-# ============ 4) تقرير ============
 
 print(f"Removed: {len(removed)}")
 print("After:", len(df))
