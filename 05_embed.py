@@ -4,7 +4,6 @@ from sentence_transformers import SentenceTransformer
 
 df = pd.read_json("chunks.jsonl", lines=True)
 
-# نموذج صغير (~90 MB) سريع ويعمل على CPU
 model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
 print("Encoding", len(df), "chunks...")
@@ -16,7 +15,6 @@ embeddings = model.encode(
 )
 
 client = chromadb.PersistentClient(path="./db")
-# نحذف المجموعة القديمة إن وُجدت حتى لا تتكرر البيانات عند إعادة التشغيل
 try:
     client.delete_collection("medical")
 except Exception:
@@ -35,7 +33,6 @@ for i in range(0, len(df), BATCH):
 
 print("Stored:", col.count(), "chunks")
 
-# ---------- اختبار بحث سريع ----------
 for q in ["What causes malaria?", "How to treat a burn?", "symptoms of vitamin C deficiency"]:
     res = col.query(
         query_embeddings=model.encode([q], normalize_embeddings=True).tolist(),
